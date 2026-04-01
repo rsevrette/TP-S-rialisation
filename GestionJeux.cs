@@ -1,3 +1,4 @@
+using System.IO;
 class GestionJeu
 {
     private List<JeuVideo> jeux;
@@ -34,6 +35,38 @@ class GestionJeu
         foreach (JeuVideo j in jeux)
         {
             Console.WriteLine($"Titre : {j.Titre} | Studio : {j.Studio} | Prix : {j.Prix} €");
+        }
+    }
+
+    public void SauverCSV(string nom)
+    {
+        StreamWriter writer = new StreamWriter(nom);
+        foreach (JeuVideo j in jeux)
+        {
+            writer.WriteLine(j.Titre + ";" +
+                             j.Studio + ";" +
+                             j.Prix + ";");
+        }
+        writer.Close();
+    }
+
+    public void ChargerCSV(string nom)
+    {
+        jeux.Clear();
+        if (File.Exists(nom))
+        {
+            StreamReader reader = new StreamReader(nom);
+            while (!reader.EndOfStream)
+            {
+                string ligne = reader.ReadLine();
+                string[] morceaux = ligne.Split(';');
+                JeuVideo j = new JeuVideo();
+                j.Titre = morceaux[0];
+                j.Studio = morceaux[1];
+                j.Prix = double.Parse(morceaux[2]);
+                jeux.Add(j);
+            }
+            reader.Close();
         }
     }
 }
